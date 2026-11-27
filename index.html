@@ -317,7 +317,7 @@
           <span style="font-size:15px">❄</span>01 DEC — 24 DEC
         </p>
         <h1 style="margin:0;font-size:clamp(46px,6.2vw,84px);font-weight:800;line-height:.9;letter-spacing:-.03em;text-transform:uppercase;text-wrap:balance">Christmas<br>calendar.</h1>
-        <p class="x-lede" style="margin:26px 0 0;max-width:46ch;font-size:17px;line-height:1.6;color:#ffd4d4">Twelve doors, a new one every two days from 1 to 24 December, and a gift behind each. Open the door to see what's inside — spend £280 or more in a single order while it's open and the gift is yours.</p>
+        <p class="x-lede" style="margin:26px 0 0;max-width:46ch;font-size:17px;line-height:1.6;color:#ffd4d4">Twelve doors, a new one every two days from 1 to 24 December, and a gift behind each. Open the door to see what's inside — spend £280 or more (ex VAT) in a single order while it's open and the gift is yours.</p>
         <div class="x-cta-row" style="display:flex;gap:20px;align-items:center;margin-top:32px;flex-wrap:wrap">
           <button class="x-cta" sc-camel-on-click="{{ openToday }}" style="font-family:'Archivo',sans-serif;font-size:15px;font-weight:700;padding:15px 26px;cursor:pointer;background:#fff;color:#a00000;border:0" style-hover="background:#ffd9d9">{{ heroCta }}</button>
           <a class="x-cta x-shop-hero" href="{{ eshopUrl }}" target="_top" style="font-family:'Archivo',sans-serif;font-size:15px;font-weight:700;padding:13px 24px;color:#fff;border:2px solid #fff;text-decoration:none" style-hover="background:rgba(255,255,255,.14)">Shop the eshop →</a>
@@ -332,7 +332,7 @@
             <span style="font-size:14.5px;line-height:1.5;color:#fff">{{ s.text }}</span>
           </div>
         </sc-for>
-        <p style="margin:0;padding:16px 0 0;font-size:12.5px;line-height:1.6;color:#ffc9c9">One gift per door, per customer, while stocks last.</p>
+        <p style="margin:0;padding:16px 0 0;font-size:12.5px;line-height:1.6;color:#ffc9c9">One gift per customer account, per door, while stocks last. <a href="terms.html" target="_blank" rel="noopener">Terms and conditions</a> apply.</p>
       </div>
     </header>
 
@@ -362,7 +362,7 @@
     {{ snowbank }}
     <div style="position:relative;background:#fff;margin-top:-3px">
       <footer class="x-footer" style="max-width:1180px;margin:0 auto;box-sizing:border-box;padding:4px 40px calc(40px + env(safe-area-inset-bottom));font-size:12.5px;line-height:1.75;color:#6e5a5c">
-        <p style="margin:0;max-width:72ch">The doors open one at a time between 1 and 24 December 2026: each stays open for two days, then locks for good and the next door opens (door 1 on 1–2 Dec, door 2 on 3–4 Dec, through to door 12 on 23–24 Dec). Spend £280 or more in a single order on eshop.wurth.co.uk while a door is open to receive that door's gift. One gift per door, per customer, while stocks last; substitutions of equal value may apply. Full terms in the <a href="#">promotion terms</a>.</p>
+        <p style="margin:0;max-width:72ch">The doors open one at a time between 1 and 24 December 2026: each stays open for two days (00:00 on its opening date to 23:59 the following day, UK time), then locks and the next door opens. To receive a door's gift, place a single order of £280 or more excluding VAT using that door's code while it is open. One gift per customer account, per door, while stocks last. KAM customers are excluded. Read the full <a href="terms.html" target="_blank" rel="noopener">terms and conditions</a>.</p>
       </footer>
     </div>
   </div>
@@ -400,7 +400,7 @@
         <sc-if value="{{ hasNext }}" hint-placeholder-val="{{ true }}">
           <p style="margin:16px 0 0;padding:12px 14px;background:#f7f7f7;border-left:4px solid #2e7d32;text-align:left;font-size:13.5px;line-height:1.5;color:#1a1a1a"><strong style="display:block;font-size:11px;letter-spacing:.12em;color:#2e7d32;margin-bottom:2px">NEXT DOOR</strong>{{ nextTeaser }}</p>
         </sc-if>
-        <p style="margin:12px 0 0;font-size:11.5px;line-height:1.6;color:#959595">{{ prizeFine }}</p>
+        <p style="margin:12px 0 0;font-size:11.5px;line-height:1.6;color:#959595">{{ prizeFine }} <a href="terms.html" target="_blank" rel="noopener" style="color:#959595">Terms apply</a></p>
         </div>
       </div>
     </div>
@@ -457,7 +457,7 @@ const DAYS = [
 
 const STEPS = [
   {n:"1", text:"A new door opens every two days. Open it to see which gift you've won."},
-  {n:"2", text:"Spend £280 or more in a single order on the eshop while that door is open, using the door's code at checkout."},
+  {n:"2", text:"Spend £280 or more (ex VAT) in a single order while that door is open, using the door's code."},
   {n:"3", text:"The gift is yours. After two days the door locks and the next one opens."}
 ];
 
@@ -1121,14 +1121,14 @@ class Component extends DCLogic {
       copyLabel: st.copied === modal ? "✓ Copied" : st.copied === "fail" ? "Press & hold to copy" : "Copy code",
       copyBg: st.copied === modal ? "#2e7d32" : "#1a1a1a",
       claimText: !gift ? "" : stillOpen
-        ? "Spend £280 or more in a single order on the eshop by the end of " + this.longDay(lastDay) + " and add this code at checkout — the gift is yours."
+        ? "Spend £280 or more (ex VAT) in a single order by the end of " + this.longDay(lastDay) + " and use this code — the gift is yours."
         : "This door's offer ended on " + this.longDay(lastDay) + "." + (t >= 1 && t <= 12 ? " Door " + t + " is open now." : ""),
       closeModal: () => this.close(),
       veilClick: () => this.close(),
       stop: (e) => e.stopPropagation(),
       hasNext: !!next,
       nextTeaser: next ? "Door " + next + " opens " + this.niceDate(next) + " — with another surprise gift behind it." : "",
-      prizeFine: gift ? "One gift per door, per customer, while stocks last." : "",
+      prizeFine: gift ? "One gift per customer account, per door, while stocks last." : "",
       toast: st.toast
     };
   }
