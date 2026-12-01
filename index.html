@@ -42,7 +42,22 @@
       if (window.parent !== window) window.parent.postMessage({ wurthXmas: 1, type: "height", h: Math.ceil(document.body.getBoundingClientRect().height) }, "*");
     } catch (e) {}
   }
-  function show() { var el = document.getElementById("x-old"); if (el) { el.className = "on"; tellParent(); } }
+  // Browser details for support (which engine an in-app browser such as Speedy uses).
+  function describe() {
+    var bits = [];
+    try { bits.push(navigator.userAgent); } catch (e) {}
+    function has(code) { try { new Function(code); return "y"; } catch (e) { return "n"; } }
+    bits.push("arrow:" + has("()=>1") + " class:" + has("class A{}") + " fields:" + has("class A{f=1}") + " ?.:" + has("a?.b") + " ??:" + has("a??b") +
+      " fetch:" + (typeof fetch !== "undefined" ? "y" : "n") + " Promise:" + (typeof Promise !== "undefined" ? "y" : "n") +
+      " clamp:" + (window.CSS && CSS.supports && CSS.supports("width", "clamp(1px,2px,3px)") ? "y" : "n"));
+    return bits.join(" | ");
+  }
+  function show() {
+    var el = document.getElementById("x-old"); if (!el) return;
+    el.className = "on";
+    var ua = document.getElementById("x-old-ua"); if (ua) ua.appendChild(document.createTextNode("Browser: " + describe()));
+    tellParent();
+  }
   function hide() { var el = document.getElementById("x-old"); if (el) el.className = ""; }
   function ready(fn) { if (document.readyState !== "loading") fn(); else document.addEventListener("DOMContentLoaded", fn); }
   if (!ok) { ready(show); return; }
@@ -67,6 +82,7 @@
   <a class="x-old-btn" href="https://xmastestpage.vercel.app/" target="_blank" rel="noopener">Open the Christmas Calendar</a>
   <a class="x-old-btn x-old-ghost" href="https://eshop.wurth.co.uk/" target="_top">Shop the eshop</a>
   <span class="x-old-url">xmastestpage.vercel.app</span>
+  <small id="x-old-ua" style="display:block;margin:22px auto 0;max-width:640px;font:11px/1.5 Consolas,monospace;color:#ff9e9e;word-break:break-all"></small>
 </div>
 <x-dc>
 <helmet>
