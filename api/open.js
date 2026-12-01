@@ -52,9 +52,15 @@ function ukCalDay(nowMs) {
   return Math.round((Date.UTC(p.year, p.month - 1, p.day) - Date.UTC(2026, 11, 1)) / 86400000) + 1;
 }
 
+// Fallback codes (gift order, reversed + base64) for when PRIZE_CODES isn't set in Vercel.
+// PRIZE_CODES always wins if it's set.
+const FALLBACK_CODES = ["UkVDSUVEU0FNWA==","SFNBV05FRVJDU1NBTVg=","RUlOQUVCU0FNWA==","U0VWT0xHU0FNWA==","WUVLTkVMTEFTQU1Y","Tk9JVEFST0NFRFNBTVg=","TEVWRUxUSVJJUFNTQU1Y","Q0dYT0JYU0FNWA==","UkVNUkFXRE5BSFNBTVg=","UkVWSVJEV0VSQ1NTQU1Y","VEVLTkFMQlNBTVg=","VEVTSENORVJXS0NPU1NBTVg="];
+
 function codeFor(prize) {
   const list = (process.env.PRIZE_CODES || "").split(",").map(c => c.trim());
-  return list[prize] || null;
+  if (list[prize]) return list[prize];
+  const enc = FALLBACK_CODES[prize];
+  return enc ? Buffer.from(enc, "base64").toString("utf8").split("").reverse().join("") : null;
 }
 
 module.exports = async (req, res) => {
