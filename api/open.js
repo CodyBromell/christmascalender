@@ -1,24 +1,26 @@
 // POST /api/open  { door, preview?, day? }  →  { prize, code }
 //
-// The server decides which gift is behind a door, so nobody can tell in advance (not even
-// from the page code) and the discount codes never ship in the page.
-// The draw is weighted by remaining stock: each gift starts at START_STOCK in the
-// xmas_prizes table and goes down by one every time it's drawn. Edit `remaining` in
-// Supabase to top up or withdraw a gift.
+// Each door has a set gift (DOOR_GIFT, from the "Final List" Order column). The server
+// only hands out a door's gift and code while that door is open, so future doors' codes
+// never ship in the page.
+// Opening a door does NOT use up stock: per the T&Cs, gifts are allocated when a
+// qualifying order is placed. If a database is connected, each open is logged in
+// xmas_opens (door, gift, time) for reporting.
 //
 // Vercel environment variables (Settings → Environment Variables):
-//   DATABASE_URL  Postgres connection string (Supabase transaction pooler). Without it the
-//                 draw still works with equal odds, but stock isn't tracked.
-//   PRIZE_CODES   The 12 discount codes, comma-separated, in prize order (see DAYS in
-//                 index.html): de-icer, screenwash, beanie, gloves, allen keys, ornaments,
+//   PRIZE_CODES   The 12 discount codes, comma-separated, in GIFT order (DAYS in index.html,
+//                 not door order): de-icer, screenwash, beanie, gloves, allen keys, ornaments,
 //                 spirit level, Xbox, hand warmers, screwdriver, blanket, socket set.
+//   DATABASE_URL  Optional Postgres connection string, for the open log.
 //   PREVIEW_KEY   Optional; defaults to the page's preview key.
-const crypto = require("crypto");
 const postgres = require("postgres");
 
 const PRIZES = 12;
-const START_STOCK = 100;          // per gift, from the Final List quantities
 const DEFAULT_PREVIEW_KEY = "xmas26";
+// Gift behind each door (index into DAYS / PRIZE_CODES), doors 1–12 in order:
+// ornaments, Xbox gift card, beanie, hand warmers, MotoGP screwdriver, heated blanket,
+// socket set, allen keys, spirit level, gloves, de-icer, screenwash.
+const DOOR_GIFT = [5, 7, 2, 8, 9, 10, 11, 4, 6, 3, 0, 1];
 
 let sql = null;
 function db() {
@@ -33,17 +35,11 @@ function db() {
 }
 
 let ready = null;
-function setup(s) {
+function setup(db) {
   if (!ready) {
-    ready = (async () => {
-      await s`create table if not exists xmas_prizes (
-        id int primary key, remaining int not null check (remaining >= 0), total int not null)`;
-      await s`create table if not exists xmas_draws (
-        id bigserial primary key, door int not null, prize int not null, drawn_at timestamptz not null default now())`;
-      const rows = [];
-      for (let i = 0; i < PRIZES; i++) rows.push({ id: i, remaining: START_STOCK, total: START_STOCK });
-      await s`insert into xmas_prizes ${s(rows)} on conflict (id) do nothing`;
-    })().catch(err => { ready = null; throw err; });
+    ready = db`create table if not exists xmas_opens (
+      id bigserial primary key, door int not null, prize int not null, opened_at timestamptz not null default now())`
+      .then(() => {}).catch(err => { ready = null; throw err; });
   }
   return ready;
 }
@@ -54,18 +50,6 @@ function ukCalDay(nowMs) {
   new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", year: "numeric", month: "numeric", day: "numeric" })
     .formatToParts(new Date(nowMs)).forEach(x => { p[x.type] = +x.value; });
   return Math.round((Date.UTC(p.year, p.month - 1, p.day) - Date.UTC(2026, 11, 1)) / 86400000) + 1;
-}
-
-// Index chosen with probability proportional to its weight; -1 if everything is at zero.
-function pickWeighted(weights) {
-  const total = weights.reduce((a, w) => a + Math.max(0, w), 0);
-  if (total <= 0) return -1;
-  let r = crypto.randomInt(total);
-  for (let i = 0; i < weights.length; i++) {
-    r -= Math.max(0, weights[i]);
-    if (r < 0) return i;
-  }
-  return weights.length - 1;
 }
 
 function codeFor(prize) {
@@ -88,30 +72,13 @@ module.exports = async (req, res) => {
   if (body.preview === previewKey && Number.isFinite(Number(body.day))) day = Number(body.day);
   if (day < 2 * door - 1 || day > 2 * door) return res.status(403).json({ error: "closed" });
 
+  const prize = DOOR_GIFT[door - 1];
   const s = db();
-  let prize;
-  try {
-    if (!s) {
-      prize = crypto.randomInt(PRIZES);            // no database: equal odds, no stock tracking
-    } else {
-      await setup(s);
-      prize = await s.begin(async t => {
-        const rows = await t`select id, remaining from xmas_prizes where id < ${PRIZES} order by id for update`;
-        const weights = new Array(PRIZES).fill(0);
-        rows.forEach(r => { weights[r.id] = r.remaining; });
-        const p = pickWeighted(weights);
-        if (p < 0) return -1;
-        await t`update xmas_prizes set remaining = remaining - 1 where id = ${p}`;
-        await t`insert into xmas_draws (door, prize) values (${door}, ${p})`;
-        return p;
-      });
-      if (prize < 0) return res.status(410).json({ error: "soldout" });
-    }
-  } catch (err) {
-    console.error("draw failed", err);
-    return res.status(500).json({ error: "server" });
+  if (s) {
+    try { await setup(s); await s`insert into xmas_opens (door, prize) values (${door}, ${prize})`; }
+    catch (err) { console.error("open log failed", err); }   // logging must never block the reveal
   }
   return res.status(200).json({ prize, code: codeFor(prize) });
 };
 
-module.exports.pickWeighted = pickWeighted;   // exposed for tests
+module.exports.DOOR_GIFT = DOOR_GIFT;   // exposed for tests

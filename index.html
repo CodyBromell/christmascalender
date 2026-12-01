@@ -438,25 +438,25 @@ const DAYS = [
   {motif:"📏",title:"Seven things made level",icon:"📏",name:"Magnetic spirit level",
    sub:"74 × 41 × 34mm, pocket size. Dispatched with your next order.",code:"WU-LEVL",img:"images/prizes/day-07.webp",supplier:"Würth",
    url:"https://eshop.wurth.co.uk/Small-spirit-level-with-magnet-LEVL-LMET-PLA-MAGN-74X41X34/0714644505.sku/en/GB/GBP/?CampaignName=SR001&VisibleSearchTerm=0714644505"},
-  {motif:"🎮",title:"Eight hours off the tools",icon:"🎮",name:"Xbox Game Pass Ultimate — 1 month",
-   sub:"Digital code, emailed within 24 hours.",code:"XB-PASS",img:"images/prizes/day-08.webp",supplier:"Amazon",
-   url:"https://www.amazon.co.uk/Xbox-Ultimate-Console-Month-Membership/dp/B07SBBC7Q2"},
+  {motif:"🎮",title:"Eight hours off the tools",icon:"🎮",name:"Microsoft Xbox gift card",
+   sub:"For Xbox games, add-ons and Game Pass. Digital code, emailed within 24 hours.",code:"XB-CARD",img:"images/prizes/day-08.webp",supplier:"Amazon",
+   url:"https://www.amazon.co.uk/dp/B0CZ7DC5XP"},
   {motif:"🔥",title:"Nine warm fingers",icon:"🔥",name:"Rechargeable electric hand warmers",
    sub:"Reusable, USB-charged. We'll email to confirm your address.",code:"AM-WARM",img:"images/prizes/day-09.webp",supplier:"Amazon",
    url:"https://www.amazon.co.uk/Rechargeable-Electric-Portable-Reusable-Handwarmers/dp/B0DBLX2HS7"},
-  {motif:"⭐",title:"Ten bits at the ready",icon:"🪛",name:"Pistol ratchet multi-bit screwdriver set",
-   sub:"8 pieces with LED. Dispatched with your next order.",code:"WU-SCRW",img:"images/prizes/day-10.webp",supplier:"Würth",
-   url:"https://eshop.wurth.co.uk/Pistol-ratchet-multi-bit-screwdriver-set-3-8-pieces-SCRDRIV-MULTIBIT-PIST-RTCH-LED-VAR3-8PCS/06136403.sku/en/GB/GBP/?CampaignName=SR007"},
+  {motif:"⭐",title:"Ten bits at the ready",icon:"🪛",name:"Ratcheting magazine screwdriver with belt pouch, MotoGP edition",
+   sub:"14 pieces with a belt pouch. Dispatched with your next order.",code:"WU-SCRW",img:"images/prizes/day-10.webp",supplier:"Würth",
+   url:"https://eshop.wurth.co.uk/Ratcheting-magazine-screwdriver-with-belt-pouch-MotoGP-edition-SCRDRIV-MULTIBIT-WBLPOUCH-MOTOGP-14PCS/0613613602.sku/en/GB/GBP/?CampaignName=SR007"},
   {motif:"🛏️",title:"Eleven cosy evenings",icon:"🛏️",name:"Heated honeycomb overblanket",
    sub:"Multiple heat settings. We'll email to confirm your address.",code:"AM-BLNK",img:"images/prizes/day-11.webp",supplier:"Amazon",
    url:"https://www.amazon.co.uk/Schallen-Electric-Honeycomb-Overblanket-Settings/dp/B00D8WVY2K"},
   {motif:"🎁",title:"Twelve days, the big one",icon:"🧰",name:"1/4\" socket wrench assortment, 40 pieces",
-   sub:"Hex sockets and bits in a case. Our headline gift — dispatched with your next order.",code:"WU-SOCK",img:"images/prizes/day-12.webp",supplier:"Würth",top:true,
+   sub:"Hex sockets and bits in a case. Dispatched with your next order.",code:"WU-SOCK",img:"images/prizes/day-12.webp",supplier:"Würth",
    url:"https://eshop.wurth.co.uk/1-4-INCH-SOCKET-WRENCH-ASSORTMENT-40-PIECES-SKTWRNCH-SORT-1-4IN-HEX-40PCS/5763114040.sku/en/GB/GBP/?CampaignName=SR007"}
 ];
 
 const STEPS = [
-  {n:"1", text:"A new door opens every two days. Open it to see which gift you've won."},
+  {n:"1", text:"A new door opens every two days. Open it to see the gift behind it."},
   {n:"2", text:"Spend £280 or more (ex VAT) in a single order while that door is open, using the door's code."},
   {n:"3", text:"The gift is yours. After two days the door locks and the next one opens."}
 ];
@@ -521,9 +521,9 @@ if (EMBED) {
 
 // Remembered per browser so a refresh (or tomorrow's visit) keeps your opened doors.
 // Bump the version to close every door for everyone (e.g. after testing).
-const STORE_KEY = "twelve-days-2026-v4";
-try { ["twelve-days-2026", "twelve-days-2026-v2", "twelve-days-2026-v3"].forEach(k => localStorage.removeItem(k)); } catch (e) {}
-// The gift drawn for an opened door (index into DAYS), or -1 for an old/invalid save.
+const STORE_KEY = "twelve-days-2026-v5";
+try { ["twelve-days-2026", "twelve-days-2026-v2", "twelve-days-2026-v3", "twelve-days-2026-v4"].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+// The gift shown for an opened door (index into DAYS), or -1 for an old/invalid save.
 function drawnPrize(rec) { return rec && Number.isInteger(rec.prize) && DAYS[rec.prize] ? rec.prize : -1; }
 
 function loadSaved() {

@@ -3,17 +3,19 @@
 The calendar stays hosted on Vercel and is shown inside an eshop page with an iframe. A small helper script (`embed.js`, also on Vercel) makes it full width, sizes the frame to the calendar's height (no inner scrollbar) and keeps the gift reveal on screen. This follows the same approach as the MS1 page.
 Every update pushed to GitHub `main` goes live automatically, so you never need to touch the CMS again after the first setup.
 
-## 0. Vercel settings for the prize draw (one-off)
+## 0. Vercel settings for the discount codes (one-off)
 
-The gift behind each door is drawn by the server (`api/open.js`), weighted by remaining stock. In Vercel, open the **xmastestpage** project → **Settings → Environment Variables**, add these for **Production**, then **Redeploy** (Deployments → ⋯ → Redeploy):
+Each door has a set gift (`DOOR_GIFT` in `api/open.js`, from the Final List "Order" column): 1 ornaments, 2 Xbox gift card, 3 beanie, 4 hand warmers, 5 MotoGP screwdriver, 6 heated blanket, 7 socket set, 8 allen keys, 9 spirit level, 10 gloves, 11 de-icer, 12 screenwash. The server sends a door's gift and code only while that door is open.
+
+In Vercel, open the **xmastestpage** project → **Settings → Environment Variables**, add these for **Production**, then **Redeploy** (Deployments → ⋯ → Redeploy):
 
 | Name | Value |
 |---|---|
-| `PRIZE_CODES` | The 12 discount codes, comma-separated, no spaces, in this order: de-icer, screenwash, beanie, gloves, allen keys, ornaments, spirit level, Xbox, hand warmers, screwdriver set, heated blanket, socket set |
-| `DATABASE_URL` | Supabase connection string (Connect → Transaction pooler, port 6543) |
+| `PRIZE_CODES` | The 12 discount codes, comma-separated, no spaces, in **gift** order (not door order): de-icer, screenwash, beanie, gloves, allen keys, ornaments, spirit level, Xbox, hand warmers, screwdriver, heated blanket, socket set |
+| `DATABASE_URL` | Optional. A Supabase connection string (Connect → Transaction pooler, port 6543), used only to log door opens |
 
-- Without `PRIZE_CODES` the reveal shows no code. Without `DATABASE_URL` the draw still works, but with equal odds and no stock tracking.
-- On first use the server creates two tables: `xmas_prizes` (stock: edit `remaining` to top up or withdraw a gift; ids 0–11 follow the order above) and `xmas_draws` (a log of every draw).
+- Without `PRIZE_CODES` the reveal shows no code.
+- Opening a door doesn't use up stock (gifts are allocated when a qualifying order is placed, as the T&Cs say). With `DATABASE_URL`, every open is logged in a `xmas_opens` table (door, gift, time).
 - Never put the codes in this repo: it's public.
 
 ## 1. Add it in FirstSpirit
