@@ -9,9 +9,65 @@
   "https://unpkg.com/react@18.3.1/umd/react.production.min.js": "vendor/react.production.min.js",
   "https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js": "vendor/react-dom.production.min.js"
 };</script>
+<!-- Old browsers (e.g. the Speedy app's built-in browser) can't run the calendar's modern
+     JavaScript. Never show the raw {{ }} template; show #x-old instead. ES5 only below. -->
+<style>
+  x-dc { display: none !important; }
+  #x-old { display: none; margin: 0; padding: 48px 24px 56px; background: #8c0000; color: #fff; text-align: center;
+    font-family: Archivo, Helvetica, Arial, sans-serif; line-height: 1.5; }
+  #x-old.on { display: block; }
+  .x-force-old #dc-root { display: none !important; }
+  #x-old .x-old-logo { display: inline-block; background: #fff; padding: 9px 13px; line-height: 0; }
+  #x-old .x-old-logo img { width: 110px; height: auto; }
+  #x-old h1 { margin: 26px 0 10px; font-size: 34px; line-height: 1.05; font-weight: 800; text-transform: uppercase; }
+  #x-old p { margin: 0 auto 14px; max-width: 520px; font-size: 17px; color: #ffe1e1; }
+  #x-old .x-old-btn { display: inline-block; margin: 10px 6px 0; padding: 14px 22px; background: #fff; color: #a00000;
+    font-weight: 700; font-size: 16px; text-decoration: none; }
+  #x-old .x-old-btn.x-old-ghost { background: transparent; color: #fff; border: 2px solid #fff; padding: 12px 20px; }
+  #x-old .x-old-url { display: block; margin-top: 18px; font-size: 14px; color: #ffc9c9; word-break: break-all; }
+</style>
+<script>
+(function () {
+  var force = /[?&]fallbacktest(=|&|$)/.test(location.search);   // team test: see the fallback in any browser
+  var ok = !force;
+  if (ok) {
+    try {
+      new Function("var o={a:{b:1}};var x=o?.a?.b??0;var s={...o};class C{f=1};return [1].map(function(v){return v;});")();
+      if (typeof Promise === "undefined" || typeof fetch === "undefined" || typeof Map === "undefined") ok = false;
+    } catch (e) { ok = false; }
+  }
+  if (!ok) document.documentElement.className += " x-force-old";   // never show a half-working calendar under the message
+  function tellParent() {
+    try {
+      if (window.parent !== window) window.parent.postMessage({ wurthXmas: 1, type: "height", h: Math.ceil(document.body.getBoundingClientRect().height) }, "*");
+    } catch (e) {}
+  }
+  function show() { var el = document.getElementById("x-old"); if (el) { el.className = "on"; tellParent(); } }
+  function hide() { var el = document.getElementById("x-old"); if (el) el.className = ""; }
+  function ready(fn) { if (document.readyState !== "loading") fn(); else document.addEventListener("DOMContentLoaded", fn); }
+  if (!ok) { ready(show); return; }
+  // Safety net: if the calendar still hasn't drawn after 8s, show the message; hide it again if it draws later.
+  var waited = 0, timer = setInterval(function () {
+    waited += 1;
+    var drawn = !!document.getElementById("dc-root");
+    if (drawn) { hide(); clearInterval(timer); }
+    else if (waited === 8) ready(show);
+    else if (waited > 40) clearInterval(timer);
+  }, 1000);
+})();
+</script>
 <script src="vendor/dc-runtime.js"></script>
 </head>
 <body>
+<div id="x-old" role="region" aria-label="Christmas Calendar">
+  <span class="x-old-logo"><img src="images/wurth-logo.png" alt="Würth"></span>
+  <h1>Christmas Calendar</h1>
+  <p>This calendar needs a more up-to-date web browser, so it can't be shown here.</p>
+  <p>Please open it in Chrome, Edge, Safari or Firefox to open today's door and see your gift.</p>
+  <a class="x-old-btn" href="https://xmastestpage.vercel.app/" target="_blank" rel="noopener">Open the Christmas Calendar</a>
+  <a class="x-old-btn x-old-ghost" href="https://eshop.wurth.co.uk/" target="_top">Shop the eshop</a>
+  <span class="x-old-url">xmastestpage.vercel.app</span>
+</div>
 <x-dc>
 <helmet>
 <style>/* vietnamese */
