@@ -5,7 +5,7 @@ Every update pushed to GitHub `main` goes live automatically, so you never need 
 
 ## 0. Vercel settings for the discount codes (one-off)
 
-Each door has a set gift (`DOOR_GIFT` in `api/open.js`, from the Final List "Order" column): 1 ornaments, 2 Xbox gift card, 3 beanie, 4 hand warmers, 5 MotoGP screwdriver, 6 heated blanket, 7 socket set, 8 allen keys, 9 spirit level, 10 gloves, 11 de-icer, 12 screenwash. The server sends a door's gift and code only while that door is open.
+Each door has a set gift (`DOOR_GIFT` in `api/open.js`, from the Final List "Order" column): 1 ornaments, 2 Xbox Game Pass Ultimate (1 month), 3 beanie, 4 hand warmers, 5 MotoGP screwdriver, 6 heated blanket, 7 socket set, 8 allen keys, 9 spirit level, 10 gloves, 11 de-icer, 12 screenwash. The server sends a door's gift and code only while that door is open.
 
 In Vercel, open the **xmastestpage** project → **Settings → Environment Variables**, add these for **Production**, then **Redeploy** (Deployments → ⋯ → Redeploy):
 

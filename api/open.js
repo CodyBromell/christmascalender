@@ -18,7 +18,7 @@ const postgres = require("postgres");
 const PRIZES = 12;
 const DEFAULT_PREVIEW_KEY = "xmas26";
 // Gift behind each door (index into DAYS / PRIZE_CODES), doors 1–12 in order:
-// ornaments, Xbox gift card, beanie, hand warmers, MotoGP screwdriver, heated blanket,
+// ornaments, Xbox Game Pass Ultimate (1 month), beanie, hand warmers, MotoGP screwdriver, heated blanket,
 // socket set, allen keys, spirit level, gloves, de-icer, screenwash.
 const DOOR_GIFT = [5, 7, 2, 8, 9, 10, 11, 4, 6, 3, 0, 1];
 
